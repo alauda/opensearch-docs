@@ -12,7 +12,7 @@ Alauda Data Services Search Engine E1 is installed through Operator Lifecycle Ma
 
 ## Prerequisites
 
-- An ACP 4.1, 4.2, 4.3 or 4.4 cluster, on amd64 or arm64 nodes, with IPv4, IPv6 or dual-stack networking.
+- An ACP 4.1, 4.2, 4.3, 4.4 or 4.5 cluster (`v3.0.0-acp.4` verified on ACP 4.4 and 4.5), on amd64 or arm64 nodes, with IPv4, IPv6 or dual-stack networking.
 - On every node that can run OpenSearch pods, the kernel setting `vm.max_map_count` is 262144 or higher. See [Set vm.max_map_count on nodes](#set_vm_max_map_count).
 - A StorageClass for the OpenSearch data volumes. See [Storage](./functions/storage.mdx).
 
@@ -84,7 +84,7 @@ kubectl -n opensearch-system get csv
 kubectl -n opensearch-system get pods
 ```
 
-The ClusterServiceVersion `opensearch-operator.v3.0.0-acp.3` must reach the phase `Succeeded`.
+The ClusterServiceVersion `opensearch-operator.v3.0.0-acp.4` must reach the phase `Succeeded`.
 
 ## Pod Security for the created pods \{#pod_security\}
 
@@ -171,7 +171,7 @@ Uninstall in this order: delete the clusters, then the operator, then the custom
 
    ```bash
    kubectl -n opensearch-system delete subscription opensearch-operator
-   kubectl -n opensearch-system delete csv opensearch-operator.v3.0.0-acp.3
+   kubectl -n opensearch-system delete csv opensearch-operator.v3.0.0-acp.4
    ```
 
 3. Optional: delete the CRDs. OLM does not delete them when the operator is uninstalled. Deleting a CRD deletes every remaining resource of that kind in the cluster, so do this only after step 1.

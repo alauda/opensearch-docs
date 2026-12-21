@@ -8,6 +8,48 @@ title: Release Notes
 
 # Release Notes
 
+## v3.0.0-acp.4
+
+Supported on Alauda Container Platform 4.1, 4.2, 4.3, 4.4 and 4.5 (`v3.0.0-acp.4` verified on ACP 4.4 and 4.5), on `amd64` and `arm64` nodes, on IPv4, IPv6 and dual-stack clusters.
+
+| Component | Version | Image tag |
+|---|---|---|
+| Operator | OpenSearch Kubernetes Operator 3.0 (upstream v3.0.0) | `opensearch-operator:v3.0.0-acp.4` |
+| OpenSearch engine | 3.8.0 (default) | `opensearch:3.8.0-alauda.1.gc487d1d9` |
+| OpenSearch engine | 2.19.6 | `opensearch:2.19.6-alauda.1.gc487d1d9` |
+| OpenSearch Dashboards | 3.8.0 | `opensearch-dashboards:3.8.0-alauda.1.gc487d1d9` |
+| OpenSearch Dashboards | 2.19.6 | `opensearch-dashboards:2.19.6-alauda.1.gc487d1d9` |
+
+### Fixed Issues \{#fixed_issues_acp4\}
+
+- **Init helper no longer requires BusyBox.** The separate BusyBox 1.38.0 init helper image is removed. Unless `spec.initHelper.image` or `spec.initHelper.version` is set explicitly, init helper containers now default to the cluster's OpenSearch engine image.
+- **Visibility when Dashboards waits for cluster bootstrap.** If OpenSearch Dashboards waits more than 5 minutes for cluster bootstrap to complete, the operator now emits a `DashboardsWaiting` Warning event on the `OpenSearchCluster`.
+- **Shipped operand tags preserved with `spec.general.defaultRepo`.** When `spec.general.defaultRepo` is set without an explicit image override, the operator now applies the shipped Alauda operand tags instead of falling back to plain upstream version tags.
+
+### Security Fixes \{#security_fixes_acp4\}
+
+This patch release rebuilds the operator and operand images from source and eliminates all critical vulnerabilities across every shipped image, reducing deferred fixable npm vulnerabilities from 51 in `v3.0.0-acp.3` to 19:
+
+- **Operator (`opensearch-operator:v3.0.0-acp.4`).** Rebuilt with Go `1.26.12`, `golang.org/x/net v0.64.0`, `golang.org/x/crypto v0.59.0` and updated OpenTelemetry dependencies, clearing `GO-2026-5932`. Zero vulnerabilities remain across all severities.
+- **OpenSearch engine 3.8.0 and 2.19.6.** Updated Amazon Linux 2023 operating system packages (`2023.12.20261218`) and rebuilt the shaded `opensaml` and `notifications-core-spi` plugin JARs for 3.8.0 from source with fixed Jackson and Apache HttpComponents (`httpclient5` / `httpcore5`) versions. Both engine images ship with zero package vulnerabilities across all severities.
+- **OpenSearch Dashboards 3.8.0 and 2.19.6.** Rebuilt the Maps plugin (`customImportMapDashboards`) from source with `maplibre-gl` 5.24.1, fixing critical `CVE-2026-85061` in both 3.8.0 and 2.19.6. Rebuilt the Reporting plugin (`reportsDashboards`) for 2.19.6 with `json-2-csv` 5.6.0. Removed the unused Node.js 14 fallback runtime from Dashboards 2.19.6 (retiring critical `CVE-2024-3566`) and updated bundled npm packages (`dompurify`, `cross-spawn`, `unzipper`, `semver`, `hono`, `@hono/node-server`, `qs`, `node-forge`, `tar`, `basic-ftp`, `body-parser`, `js-cookie`). Zero critical vulnerabilities remain across all five shipped images, and Dashboards 3.8.0 ships with zero critical and zero high vulnerabilities.
+- **BusyBox 1.38.0 removed.** Eliminating the BusyBox init helper image retires `CVE-2025-60876`, `CVE-2026-38753`, `CVE-2026-38754` and `CVE-2026-38755`.
+
+The following 19 fixable npm vulnerabilities remain deferred because their fixes require breaking major upgrades or Node.js >=20 / pure-ESM migrations incompatible with upstream OpenSearch Dashboards:
+
+- **OpenSearch Dashboards 3.8.0 (4 medium, 0 critical, 0 high):** `minimatch` (`CVE-2026-118764`, `CVE-2026-140006`) and `glob` (`CVE-2026-118773`, `CVE-2026-144291`).
+- **OpenSearch Dashboards 2.19.6 (2 high, 16 medium, 0 critical):**
+  - High: `decode-uri-component` (`CVE-2026-118664`) and `ip-address` (`CVE-2026-69192`).
+  - Medium: `ip-address` (`CVE-2026-42338`, `CVE-2026-101911`, `CVE-2026-101912`, `CVE-2026-101913`, `CVE-2026-111997`), `decode-uri-component` (`CVE-2026-45822`), `@hono/node-server` (`CVE-2026-118663`), `@hapi/wreck` (`CVE-2026-44979`, `CVE-2026-48022`), `@hapi/inert` (`CVE-2026-48049`), `joi` (`CVE-2026-48038`, `CVE-2026-90771`), `uuid` (`CVE-2026-41907`), `minimatch` (`CVE-2026-118764`, `CVE-2026-140006`) and `glob` (`CVE-2026-144291`).
+  - Dashboards 2.19.6 also retains `aws-sdk` v2 (`GHSA-j965-2qgj-vjmq`, low, no v2 upstream fix) and runs on Node.js 18.20.8 (end-of-life upstream; Node.js runtime fixes exist only on Node.js 20 and newer).
+
+### Known Issues \{#known_issues_acp4\}
+
+- **`vm.max_map_count` must be set on the nodes.** `spec.general.setVMMaxMapCount` has no effect.
+- **OpenSearch Dashboards on clusters without TLS.** When `spec.security` is omitted, the operator disables the OpenSearch security plugin on engine nodes. If you enable Dashboards on a plain-HTTP cluster, set `"opensearch_security.enabled": "false"` under `spec.dashboards.additionalConfig`.
+- **Resource changes roll one pod at a time**, about 3 to 4 minutes per pod. See [Known Limitations](./limitations.mdx#rolling_restart_pace).
+- **No automated rollback** to operator 2.8.0. See [Upgrade](./upgrade.mdx#rollback).
+
 ## v3.0.0-acp.3
 
 Supported on Alauda Container Platform 4.1, 4.2, 4.3 and 4.4, on `amd64` and `arm64` nodes, on IPv4, IPv6 and dual-stack clusters.
