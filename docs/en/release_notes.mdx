@@ -15,10 +15,10 @@ Supported on Alauda Container Platform 4.1, 4.2, 4.3, 4.4 and 4.5 (`v3.0.0-acp.4
 | Component | Version | Image tag |
 |---|---|---|
 | Operator | OpenSearch Kubernetes Operator 3.0 (upstream v3.0.0) | `opensearch-operator:v3.0.0-acp.4` |
-| OpenSearch engine | 3.8.0 (default) | `opensearch:3.8.0-alauda.1.gc487d1d9` |
-| OpenSearch engine | 2.19.6 | `opensearch:2.19.6-alauda.1.gc487d1d9` |
-| OpenSearch Dashboards | 3.8.0 | `opensearch-dashboards:3.8.0-alauda.1.gc487d1d9` |
-| OpenSearch Dashboards | 2.19.6 | `opensearch-dashboards:2.19.6-alauda.1.gc487d1d9` |
+| OpenSearch engine | 3.8.0 (default) | `opensearch:3.8.0-alauda.1.gfd2759c7` |
+| OpenSearch engine | 2.19.6 | `opensearch:2.19.6-alauda.1.gfd2759c7` |
+| OpenSearch Dashboards | 3.8.0 | `opensearch-dashboards:3.8.0-alauda.1.gfd2759c7` |
+| OpenSearch Dashboards | 2.19.6 | `opensearch-dashboards:2.19.6-alauda.1.gfd2759c7` |
 
 ### Fixed Issues \{#fixed_issues_acp4\}
 
@@ -31,7 +31,7 @@ Supported on Alauda Container Platform 4.1, 4.2, 4.3, 4.4 and 4.5 (`v3.0.0-acp.4
 This patch release rebuilds the operator and operand images from source and eliminates all critical vulnerabilities across every shipped image, reducing deferred fixable npm vulnerabilities from 51 in `v3.0.0-acp.3` to 19:
 
 - **Operator (`opensearch-operator:v3.0.0-acp.4`).** Rebuilt with Go `1.26.12`, `golang.org/x/net v0.64.0`, `golang.org/x/crypto v0.59.0` and updated OpenTelemetry dependencies, clearing `GO-2026-5932`. Zero vulnerabilities remain across all severities.
-- **OpenSearch engine 3.8.0 and 2.19.6.** Updated Amazon Linux 2023 operating system packages (`2023.12.20261218`) and rebuilt the shaded `opensaml` and `notifications-core-spi` plugin JARs for 3.8.0 from source with fixed Jackson and Apache HttpComponents (`httpclient5` / `httpcore5`) versions. Both engine images ship with zero package vulnerabilities across all severities.
+- **OpenSearch engine 3.8.0 and 2.19.6.** Updated Amazon Linux 2023 operating system packages (`2023.12.20261219`) and rebuilt the shaded `opensaml` and `notifications-core-spi` plugin JARs for 3.8.0 from source with fixed Jackson and Apache HttpComponents (`httpclient5` / `httpcore5`) versions. Both engine images ship with zero package vulnerabilities across all severities.
 - **OpenSearch Dashboards 3.8.0 and 2.19.6.** Rebuilt the Maps plugin (`customImportMapDashboards`) from source with `maplibre-gl` 5.24.1, fixing critical `CVE-2026-85061` in both 3.8.0 and 2.19.6. Rebuilt the Reporting plugin (`reportsDashboards`) for 2.19.6 with `json-2-csv` 5.6.0. Removed the unused Node.js 14 fallback runtime from Dashboards 2.19.6 (retiring critical `CVE-2024-3566`) and updated bundled npm packages (`dompurify`, `cross-spawn`, `unzipper`, `semver`, `hono`, `@hono/node-server`, `qs`, `node-forge`, `tar`, `basic-ftp`, `body-parser`, `js-cookie`). Zero critical vulnerabilities remain across all five shipped images, and Dashboards 3.8.0 ships with zero critical and zero high vulnerabilities.
 - **BusyBox 1.38.0 removed.** Eliminating the BusyBox init helper image retires `CVE-2025-60876`, `CVE-2026-38753`, `CVE-2026-38754` and `CVE-2026-38755`.
 
